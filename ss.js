@@ -1,6 +1,6 @@
-// =====================================================================
-//  Saugus startas ad kit — palette, brand pieces, UI mockups, captions, music, voice-over.
-//  Loaded after ../engine.js (uses x, W, H, rr, text, tw, shadow, noShadow, easing helpers, synthKit).
+﻿// =====================================================================
+//  Saugus startas ad kit â€” palette, brand pieces, UI mockups, captions, music, voice-over.
+//  Loaded after engine.js (uses x, W, H, rr, text, tw, shadow, noShadow, easing helpers, synthKit).
 // =====================================================================
 const S={bg:'#0B1120',card:'#121A2B',card2:'#18233A',line:'#2A3549',text:'#E8ECF2',mute:'#8A96AB',
   green:'#34D06B',gdark:'#052E14',red:'#EF4444',redBg:'#3A1218',amber:'#F5B83D',blue:'#2F6FE4'};
@@ -93,7 +93,7 @@ function ssTone(K,t,f,dur,vol,type='square',dest){ const o=K.ctx.createOscillato
   o.connect(g); g.connect(dest||K.mlp); o.start(t); o.stop(t+dur+.02); }
 function ssCoin(K,t,v=1){ ssTone(K,t,mid(83),.07,.07*v,'square',K.sfx); ssTone(K,t+.07,mid(88),.22,.07*v,'square',K.sfx); }
 
-// Track 1 — "Perlaikymas": tense minor pulse with ticking clock, riser, then bright house groove from `drop`
+// Track 1 â€” "Perlaikymas": tense minor pulse with ticking clock, riser, then bright house groove from `drop`
 function musicTenseToBright(K,T,v=1,drop=6.4){ const B=60/120;
   K.pad(0,[mid(45),mid(52),mid(57)],drop-.2,.03*v,450);
   for(let s=0;s<drop-.3;s+=2*B){ K.kick(s,.3*v); K.kick(s+.2,.18*v); }                       // heartbeat
@@ -106,7 +106,7 @@ function musicTenseToBright(K,T,v=1,drop=6.4){ const B=60/120;
       K.hat(tb+B/2,.05*v,true); K.hat(tb+B/4,.02*v); if(b%2) K.snare(tb,.18*v,2200); }
     for(let j=0;j<8;j++){ const tb=s+j*B/2; if(tb>T-.3) break; K.pluck(tb,mid(ch[[0,2,1,3][j%4]]+12),.045*v); } } }
 
-// Track 2 — "Rangai": sleepy music-box intro, then 8-bit arcade groove from `start`
+// Track 2 â€” "Rangai": sleepy music-box intro, then 8-bit arcade groove from `start`
 function musicArcade(K,T,v=1,start=2.95){ const B=60/128;
   [[.1,76],[.75,72],[1.4,69],[2.05,64]].forEach(([t,m])=>K.piano(t,mid(m),.055*v,1.6));
   const prog=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];                                   // Am F C G
@@ -117,7 +117,7 @@ function musicArcade(K,T,v=1,start=2.95){ const B=60/128;
       K.kick(tb,.4*v); K.hat(tb+B/2,.045*v); if(b%2) K.snare(tb,.26*v,3200); }
     if(i%2===1) lead.forEach(([bt,ci])=>{ const tb=s+bt*B; if(tb<T-.3) ssTone(K,tb,mid(ch[ci]+24),B*.45,.028*v,'square'); }); } }
 
-// Track 3 — "Viskas vienoje vietoje": calm lo-fi — rolled piano chords, sine bass, swung beat, vinyl crackle
+// Track 3 â€” "Viskas vienoje vietoje": calm lo-fi â€” rolled piano chords, sine bass, swung beat, vinyl crackle
 function musicLofi(K,T,v=1){ const B=60/86, sw=B*.08;
   const prog=[[62,65,69,72],[55,59,62,65],[60,64,67,71],[57,60,64,67]];                      // Dm7 G7 Cmaj7 Am7
   for(let s=0,i=0;s<T-.3;s+=4*B,i++){ const ch=prog[i%4];
@@ -140,7 +140,7 @@ function ssWarpK(K,TL){ const two=new Set(['riser','typing','crackle','room','re
   return new Proxy(K,{get(o,p){ const v=o[p]; if(typeof v!=='function') return v; return (...a)=>{ a[0]=TL.unwarp(a[0]); if(two.has(p)) a[1]=TL.unwarp(a[1]); return v(...a); }; }}); }
 
 // voice: per-cue mp3 files vo/<id>_<n>.mp3 placed at cue start; returns true if any were found
-window.NO_VOICE=new URLSearchParams(location.search).has('novoice');   // ?novoice → music + captions only
+window.NO_VOICE=new URLSearchParams(location.search).has('novoice');   // ?novoice â†’ music + captions only
 async function ssVoice(K,id,cues,gain=1.25){ if(window.NO_VOICE) return false; let any=false; const out=K.ctx.createGain(); out.gain.value=gain; out.connect(K.ctx.destination);
   for(let i=0;i<cues.length;i++){ try{ const r=await fetch(`vo/${id}_${i+1}.mp3`); if(!r.ok) continue; const buf=await K.ctx.decodeAudioData(await r.arrayBuffer());
     const s=K.ctx.createBufferSource(); s.buffer=buf; s.connect(out); s.start(cues[i].s); cues[i].dur=buf.duration; any=true; }catch(e){} }

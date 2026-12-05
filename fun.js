@@ -1,6 +1,6 @@
-// =====================================================================
-//  Saugus startas — "fun" kit: bouncy headlines, emoji stickers, confetti, cartoon car, playful music.
-//  Loaded after ../engine.js and ss.js.
+﻿// =====================================================================
+//  Saugus startas â€” "fun" kit: bouncy headlines, emoji stickers, confetti, cartoon car, playful music.
+//  Loaded after engine.js and ss.js.
 // =====================================================================
 const FUN=['#34D06B','#FFD23F','#FF5DA2','#4DA3FF','#FF8A3D','#9B7BFF'];
 const YEL='#FFD23F';
@@ -64,7 +64,7 @@ function horn(K,t,v=1){ [440,554].forEach(f=>{ const o=K.ctx.createOscillator();
   g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.05*v,t+.02); g.gain.setValueAtTime(.05*v,t+.12); g.gain.linearRampToValueAtTime(.0001,t+.16);
   g.gain.setValueAtTime(.0001,t+.22); g.gain.linearRampToValueAtTime(.05*v,t+.24); g.gain.setValueAtTime(.05*v,t+.42); g.gain.linearRampToValueAtTime(.0001,t+.48);
   o.connect(lp); lp.connect(g); g.connect(K.sfx); o.start(t); o.stop(t+.5); }); }
-// Track 3 — bouncy marimba pop (C F G C/E), claps, shaker
+// Track 3 â€” bouncy marimba pop (C F G C/E), claps, shaker
 function musicBouncy(K,T,v=1,start=0){ const B=60/116;
   const mar=(t,f,vol)=>{ [[1,1,.45],[4,.25,.12],[10,.06,.06]].forEach(([m,a,d])=>{ const o=K.ctx.createOscillator(); o.frequency.value=f*m; const g=K.ctx.createGain();
     g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(vol*a,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(K.mlp); g.connect(K.verb); o.start(t); o.stop(t+d+.05); }); };
