@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rangai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#070B15;color:#E8ECF2;font-family:Inter,sans-serif}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+  canvas{height:84vh;aspect-ratio:9/16;box-shadow:0 10px 40px #0008;background:#000}
+  .bar{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap;justify-content:center}
+  button{background:#34D06B;color:#052E14;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+  input[type=range]{width:300px} label{display:flex;gap:4px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div class="bar">
+    <button id="play">▶ Play</button>
+    <input id="scrub" type="range" min="0" max="41" step="0.01" value="0"><span id="tl">0.00s</span>
+    <label><input id="safe" type="checkbox"> Reels safe zones</label>
+    <button id="exp">⬇ Export MP4</button><span id="status"></span>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
+<script src="../engine.js"></script>
+<script src="ss.js"></script>
+<script src="fun.js"></script>
+<script src="vo_ad.js"></script>
+<script src="quiz.js"></script>
+<script src="myth.js"></script>
+<script src="adkit.js"></script>
+<script>makeVoAd({name:"ketlyga_reklama_rangai.mp4", T:19.0, voice:"vo/ad_rangai.mp3", CTA:13.58, music:(K,T)=>musicArcade(K,T,.42,0),
+ scenes:[{t:0,type:"badges",items:[["Bronza","#CD7F32",0],["Sidabras","#C0C7D2",1.02],["Auksas","#FFD23F",2.28]]},
+  {t:3.4,type:"word",lines:[["Mokymasis","#FFFFFF",110,4.12],["= žaidimas",YEL,120,5.88]],em:"🎮"},
+  {t:7.04,type:"list",title:"Kaip žaidime",em:"🕹️",rows:[["📝","Sprendi testus",7.04],["⭐","Renki taškus",8.38],["🏆","Kyli rangais",9.48]]},
+  {t:10.8,type:"word",lines:[["…ir viską","#FFFFFF",110,11.0],["išmoksti",S.green,140,12.24]],em:"🤯"}],
+ cues:[[0,.9,"Bronza."],[1.02,2.0,"Sidabras."],[2.28,3.1,"Auksas."],[3.4,6.8,"Taip, teorijos mokymasis gali būti kaip žaidimas."],[7.04,10.5,"Sprendi testus, renki taškus, kyli rangais –"],[10.8,13.3,"ir net nepastebi, kaip viską išmoksti."],[13.58,15.4,"ketlyga.lt"]]});</script>
+<script>engineInit();</script>
+</body>
+</html>

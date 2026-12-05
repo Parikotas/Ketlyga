@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saugus startas – Ženklai prieš miegą (Patrick)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#070B15;color:#E8ECF2;font-family:Inter,sans-serif}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+  canvas{height:84vh;aspect-ratio:9/16;box-shadow:0 10px 40px #0008;background:#000}
+  .bar{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap;justify-content:center}
+  button{background:#34D06B;color:#052E14;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+  input[type=range]{width:300px} label{display:flex;gap:4px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div class="bar">
+    <button id="play">▶ Play</button>
+    <input id="scrub" type="range" min="0" max="26.5" step="0.01" value="0"><span id="tl">0.00s</span>
+    <label><input id="safe" type="checkbox"> Reels safe zones</label>
+    <button id="exp">⬇ Export MP4</button><span id="status"></span>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
+<script src="../engine.js"></script>
+<script src="ss.js"></script>
+<script src="fun.js"></script>
+<script src="vo_ad.js"></script>
+<script>
+// Saugus startas — "Ženklai prieš miegą" · Patrick voice · 26.5 s · night → morning
+window.T=26.5; window.FPS=30; window.NAME='ketlyga_zenklai_pries_miega_patrick.mp4'; window.PREVIEW_T=1.0;
+const VO=.2, MORNING=11.3;
+const CUES=voCues([[0,2.2,'Mano naujas ritualas prieš miegą?'],[2.4,3.4,'Ne TikTok.'],[3.56,4.6,'Kelio ženklai.'],
+  [4.92,10.9,'Atsidarai korteles, verti vieną po kitos – 5 minutės, ir jau žinai daugiau nei vakar.'],[11.18,13.3,'Ryte – greitas testas pakeliui.'],
+  [13.58,18.5,'Klausimai kaskart kitokie, tai neišmoksti atsakymų mintinai – išmoksti suprasti.'],[18.98,21.8,'Pirmas testas nemokamas, net registruotis nereikia.'],[22.04,23.5,'ketlyga.lt']],VO,T);
+const SIGNS=[(a,b,s)=>signWarn(a,b,s,SYM.excl),(a,b,s)=>signStop(a,b,s),(a,b,s)=>signRound(a,b,s,SYM.num('50')),(a,b,s)=>signPriority(a,b,s),(a,b,s)=>signRound(a,b,s,SYM.arrowUp,true),(a,b,s)=>signYield(a,b,s)];
+const STARS=(()=>{ const r=rng(77); return Array.from({length:40},()=>[r()*W,120+r()*1300,r()*6,8+r()*16]); })();
+const CARDS=[0,1,2,3,4];
+
+function draw(t){ globalT=t; const day=p(t,MORNING-.2,MORNING+.8);
+  funBg(t, day<.5?'110,140,255':'255,200,90'); if(day<1){ x.save(); x.globalAlpha=.55*(1-day); x.fillStyle='#050816'; x.fillRect(0,0,W,H); x.restore();
+    STARS.forEach(([sx,sy,ph,s])=>sparkle(sx,sy,s,(.4+.6*Math.abs(Math.sin(t*1.5+ph)))*(1-day),'#FFF6D6',t*.2)); }
+
+  // A — moon & bed (0 – 2.4)
+  if(t<2.45){ const ko=fo(t,2.45); x.save(); x.globalAlpha=ko; sticker('🌙',W/2,640,300,p(t,-.3,.2),t,'#1B2440'); sticker('🛏️',W/2,1050,200,p(t,.5,.85),t); x.restore(); }
+
+  // B — "Ne TikTok": scrolling phone crossed out (2.35 – 3.6)
+  if(t>2.35&&t<3.65){ const ko=fo(t,3.65), k=p(t,2.4,2.7); x.save(); x.globalAlpha=ko; ssPhone(W/2,800,420,760,k,(iw,ih)=>{
+      for(let i=0;i<5;i++){ const yy=((i*220-(t*900))%1100+1100)%1100-100; rr(30,yy,iw-60,190,24); x.fillStyle=FUN[i%6]; x.globalAlpha=.55; x.fill(); x.globalAlpha=1; text('▶',iw/2,yy+95,F(900,60),'#fff'); } });
+    ssCross(W/2,800,lerp(0,150,eBack(p(t,2.65,2.95))),p(t,2.65,2.8)); x.restore(); }
+
+  // C — road signs pop (3.5 – 4.95)
+  if(t>3.5&&t<5.0){ const ko=fo(t,5.0); SIGNS.forEach((f,i)=>{ const k=p(t,3.55+i*.08,3.9+i*.08); if(k<=0) return; const a=-Math.PI/2+i*Math.PI/3;
+      x.save(); x.globalAlpha=ko; x.translate(W/2+Math.cos(a)*300,800+Math.sin(a)*300); const e=eBack(k); x.scale(e,e); ssCard(-110,-110,220,220,36,S.card,S.line); f(0,0,150); x.restore(); }); }
+
+  // D — flashcards flipping & swiping, 5-minute timer (4.9 – 11.2)
+  if(t>4.9&&t<11.25){ const ko=fo(t,11.25);
+    CARDS.forEach((ci,i)=>{ const t0=5.05+i*1.15, kIn=p(t,t0-.3,t0), flip=eInOut(p(t,t0+.35,t0+.7)), out=eIn(p(t,t0+.85,t0+1.15)); if(kIn<=0||out>=1) return;
+      x.save(); x.globalAlpha=ko*clamp(kIn*3); x.translate(W/2-out*900,780+(1-eOut(kIn))*60); x.rotate(-out*.4);
+      const sx=Math.abs(Math.cos(flip*Math.PI)); x.scale(Math.max(.02,sx),1); ssCard(-250,-330,500,660,44,flip<.5?S.card2:'#12281C',flip<.5?S.line:S.green,3);
+      if(flip<.5){ SIGNS[i%SIGNS.length](0,-40,260); text('Kas tai?',0,230,F(800,40),S.mute); }
+      else { ssCheck(0,-90,70,S.green,1); rr(-170,40,340,26,13); x.fillStyle='#2F6B47'; x.fill(); rr(-130,90,260,22,11); x.fill(); }
+      x.restore(); });
+    ssChip(W/2,380,'5 min',p(t,8.1,8.4)*ko,YEL,'#3A2A00',44,(cx,cy,r)=>{ ring(cx,cy,r*.8,r*.18,'#3A2A00'); x.save(); x.strokeStyle='#3A2A00'; x.lineWidth=r*.16; x.lineCap='round'; x.beginPath(); x.moveTo(cx,cy); x.lineTo(cx+Math.cos(t*4)*r*.5,cy+Math.sin(t*4)*r*.5); x.stroke(); x.restore(); });
+    const kb=p(t,9.6,10.2); if(kb>0){ x.save(); x.globalAlpha=ko*clamp(kb*3); text('Šiandien',110,1210,F(700,34),S.text,'left'); ssBar(110,1240,860,30,lerp(.45,.8,eOut(kb)),S.green);
+      text('+',990,1255,F(900,48),S.green); x.restore(); } }
+
+  // E — morning: sun, bus, quick test (11.2 – 13.6)
+  if(t>11.15&&t<13.65){ const ko=fo(t,13.65), ks=eOut(p(t,11.2,11.9)); x.save(); x.globalAlpha=ko; sticker('☀️',W/2,lerp(1300,560,ks),260,p(t,11.2,11.5),t,'#FFF3C4');
+    const kb=p(t,11.8,13.6); if(kb>0&&kb<1){ x.save(); x.translate(lerp(-150,W+150,kb),1080); emoji('🚌',0,0,170,1); x.restore(); }
+    ssChip(W/2,900,'Greitas testas',p(t,12.4,12.7),S.green,S.gdark,42); x.restore(); }
+
+  // F — answers shuffle, "išmoksti suprasti" (13.6 – 19.0)
+  if(t>13.6&&t<19.05){ const ko=fo(t,19.05), k=p(t,13.65,14.1); x.save(); x.globalAlpha=ko*clamp(k*2); x.translate(W/2,760+(1-eOut(k))*100);
+    ssCard(-400,-380,800,760,44,S.card,S.line,2); signRound(-250,-250,170,SYM.num('50')); rr(-120,-290,420,22,11); x.fillStyle='#33405A'; x.fill(); rr(-120,-240,300,22,11); x.fill();
+    const ord=[[0,1,2],[2,0,1],[1,2,0],[0,2,1]]; const sw=[14.3,15.0,15.7]; let si=0; sw.forEach(s=>{ if(t>=s+.35) si++; }); const cur=ord[si], nxt=ord[Math.min(si+1,3)];
+    const mv=si<3?eInOut(p(t,sw[si],sw[si]+.35)):0;
+    ['A','B','C'].forEach((lb,i)=>{ const y0=-60+cur.indexOf(i)*130, y1=-60+nxt.indexOf(i)*130, yy=lerp(y0,y1,mv);
+      ssCard(-340,yy,680,104,26,S.card2,S.line); circle(-285,yy+52,28,S.line); text(lb,-285,yy+53,F(800,30),S.text); rr(-230,yy+42,[380,300,340][i],20,10); x.fillStyle='#2A3549'; x.fill(); });
+    x.restore(); x.save(); x.globalAlpha=ko; sticker('🧠',850,430,180,p(t,17.4,17.75),t); ssChip(W/2,1230,'Supranti, ne kali',p(t,17.6,17.95),'#12281C',S.green,40,(cx,cy,r)=>ssCheck(cx,cy,r)); x.restore(); }
+
+  // G — free test (19.0 – 22.1) → CTA (22.0 – 26.5)
+  if(t>19.0&&t<22.15){ const ko=fo(t,22.15); bounceText('Pirmas testas',W/2,560,96,'#FFFFFF',19.05,t,{outT:21.85});
+    bounceText('NEMOKAMAS',W/2,720,140,YEL,19.55,t,{wiggle:.04,outT:21.85});
+    ssChip(W/2,880,'be registracijos',p(t,20.6,20.9)*ko,'#12281C',S.green,42,(cx,cy,r)=>ssCheck(cx,cy,r)); confetti(t,19.7,W/2,720,60,17); }
+  if(t>22.0) ctaEnd(t,22.1,'Išbandyk nemokamai',false,false);
+  ssCaptions(t,CUES); ssFinish(t); }
+
+window.renderAudio=async function(){ const K=synthKit(T);
+  // lullaby until morning, then bouncy marimba
+  const lull=[[0,72,76,79],[2.1,71,74,79],[4.2,69,72,76],[6.3,67,71,74],[8.4,65,69,72]]; lull.forEach(([tt,...ns])=>{ ns.forEach((m,i)=>K.piano(tt+.12+i*.35,mid(m),.05,2.4)); K.piano(tt+.12,mid(ns[0]-24),.05,3); });
+  K.pad(0,[mid(60),mid(64),mid(67)],MORNING,.012,900); musicBouncy(K,T,.42,MORNING); await voTrack(K,'vo/patrick_zenklai.mp3',VO);
+  K.thunk(2.7,.3); SIGNS.forEach((s,i)=>K.pop(3.6+i*.08,560+i*60,.08)); CARDS.forEach((c,i)=>{ K.whoosh(5.4+i*1.15,.25,.08); K.click(5.4+i*1.15,.15); });
+  K.chime(8.15,.08,880); K.chime(MORNING,.1,1046.5); K.pop(12.45,700,.09); [14.3,15.0,15.7].forEach(tt=>K.whoosh(tt+.2,.25,.08)); K.pop(17.45,760,.09);
+  K.chime(19.6,.09,1174.7); K.pop(22.15,700,.08); horn(K,23.8,.5);
+  return await K.ctx.startRendering(); };
+engineInit();
+</script>
+</body>
+</html>

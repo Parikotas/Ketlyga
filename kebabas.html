@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saugus startas – Kebabas (Jessica)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#070B15;color:#E8ECF2;font-family:Inter,sans-serif}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+  canvas{height:84vh;aspect-ratio:9/16;box-shadow:0 10px 40px #0008;background:#000}
+  .bar{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap;justify-content:center}
+  button{background:#34D06B;color:#052E14;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+  input[type=range]{width:300px} label{display:flex;gap:4px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div class="bar">
+    <button id="play">▶ Play</button>
+    <input id="scrub" type="range" min="0" max="41" step="0.01" value="0"><span id="tl">0.00s</span>
+    <label><input id="safe" type="checkbox"> Reels safe zones</label>
+    <button id="exp">⬇ Export MP4</button><span id="status"></span>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
+<script src="../engine.js"></script>
+<script src="ss.js"></script>
+<script src="fun.js"></script>
+<script>
+// =====================================================================
+//  Saugus startas — "Kebabas" · story ad on the ElevenLabs "Jessica" voice-over · 41 s
+//  voice phrases measured from the file (pauses), offset by VO=0.2 s
+// =====================================================================
+window.T=41; window.FPS=30; window.NAME='ketlyga_kebabas_jessica.mp4'; window.PREVIEW_T=3.6;
+const VO=.2;
+const CUES=[[0,1.38,'Žinai, kas juokingiausia?'],[1.80,6.25,'Šitas kebabas kainuoja daugiau nei tai, kas man padėjo išlaikyti teoriją.'],
+  [6.79,10.66,'Aš irgi galvojau, kad užteks paspręsti atsitiktinius testus internete.'],[11.07,16.88,'Sprendi, sprendi, o paskui egzamine sėdi ir nežinai, kodėl atsakymas būtent toks.'],
+  [17.38,19.41,'Tada pradėjau mokytis pagal temas.'],[19.74,21.61,'Ne kalti, o suprasti.'],[22.0,24.11,'Ir staiga viskas susidėliojo.'],
+  [24.52,26.93,'Ženklai, pirmumas, sankryžos.'],[27.32,28.66,'Viskas tapo logiška.'],[29.12,30.12,'Ir dabar galvoju:'],
+  [30.48,35.22,'kiek žmonių krenta antrą, trečią kartą vien todėl, kad mokosi ne taip?'],[35.76,38.19,'Na, nuoroda bio, jei kam įdomu.']]
+  .map(([a,b,cap],i,arr)=>({s:a+VO,dur:b-a,cap,e:i+1<arr.length?arr[i+1][0]+VO-.08:40.6}));
+const TOPICS=['Kelio ženklai','Sankryžos','Greitis','Pėstieji','Lenkimas','Sustojimas ir stovėjimas','Geležinkelio pervažos','Šviesoforai'];
+const PILE=(()=>{ const r=rng(41); return Array.from({length:9},(_,i)=>({x:200+r()*680, y:420+r()*720, rot:(r()-.5)*.9, t0:7.2+i*.36, from:r()*Math.PI*2})); })();
+const TILES=[(a,b,s)=>signWarn(a,b,s,SYM.excl),(a,b,s)=>signPriority(a,b,s),(a,b,s)=>signStop(a,b,s),(a,b,s)=>signRound(a,b,s,SYM.num('50'))];
+
+// real kebab photo (Unsplash License) as a round white-bordered sticker
+const KEBAB=new Image(); KEBAB.src='img/kebab.jpg';
+function photoSticker(img,cx,cy,s,k,t,src=[565,390,330]){ if(k<=0) return; if(!img.complete||!img.naturalWidth) return sticker('🥙',cx,cy,s,k,t);
+  const e=eBack(clamp(k)), r=s*.6; x.save(); x.translate(cx,cy); x.rotate(Math.sin(t*3+cx*.01)*.08+(1-clamp(k))*.6); x.scale(e,e);
+  circle(0,r*.1,r*1.06,'rgba(0,0,0,.4)'); circle(0,0,r*1.06,'#FFFFFF');
+  x.save(); x.beginPath(); x.arc(0,0,r*.98,0,Math.PI*2); x.clip(); const [sx,sy,sr]=src; x.drawImage(img,sx-sr,sy-sr,sr*2,sr*2,-r*.98,-r*.98,r*1.96,r*1.96); x.restore(); x.restore(); }
+function crossroads(cx,cy,s){ x.save(); x.translate(cx,cy); x.fillStyle='#3A4660'; x.fillRect(-s*.5,-s*.13,s,s*.26); x.fillRect(-s*.13,-s*.5,s*.26,s);
+  x.strokeStyle='#E8ECF2'; x.lineWidth=s*.025; x.setLineDash([s*.06,s*.05]); x.beginPath(); x.moveTo(-s*.5,0); x.lineTo(-s*.15,0); x.moveTo(s*.15,0); x.lineTo(s*.5,0); x.moveTo(0,-s*.5); x.lineTo(0,-s*.15); x.moveTo(0,s*.15); x.lineTo(0,s*.5); x.stroke(); x.setLineDash([]);
+  rr(-s*.06,s*.2,s*.12,s*.2,s*.03); x.fillStyle=S.green; x.fill(); rr(s*.2,-s*.06,s*.2,s*.12,s*.03); x.fillStyle=YEL; x.fill(); x.restore(); }
+function miniTest(w,h,seed){ ssCard(-w/2,-h/2,w,h,26,S.card2,S.line,2); signRound(-w/2+70,-h/2+75,80,[SYM.num('?'),SYM.bar,SYM.arrowUp][seed%3],seed%3===2);
+  rr(-w/2+130,-h/2+52,w-170,16,8); x.fillStyle='#33405A'; x.fill(); rr(-w/2+130,-h/2+84,(w-170)*.6,16,8); x.fill();
+  for(let i=0;i<3;i++){ rr(-w/2+30,-h/2+140+i*52,w-60,38,12); x.fillStyle='#2A3549'; x.fill(); } }
+
+function draw(t){ globalT=t; funBg(t, t<6.8?'255,138,61':t<17.3?'239,68,68':t<29.1?'52,208,107':t<35.8?'245,184,61':'52,208,107');
+
+  // ---- A. kebab vs app (0 – 6.8) ----
+  if(t<6.85){ const ko=1-p(t,6.5,6.8);
+    const kM=eInOut(p(t,2.0,2.6)), tilt=.2*eBack(p(t,3.0,3.6)), pv=[W/2,930];
+    // seesaw
+    const kb=p(t,1.9,2.3); if(kb>0){ x.save(); x.globalAlpha=clamp(kb*2)*ko; x.translate(pv[0],pv[1]);
+      x.fillStyle='#33405A'; x.beginPath(); x.moveTo(0,0); x.lineTo(60,120); x.lineTo(-60,120); x.closePath(); x.fill();
+      x.rotate(-tilt); rr(-400,-14,800,28,14); x.fillStyle=S.line; x.fill(); x.restore(); }
+    // kebab: big centre → left end of seesaw
+    const kx=lerp(W/2,pv[0]-320,kM), ky=lerp(700,pv[1]-185,kM)+Math.sin(-tilt)*-320*kM;
+    x.save(); x.globalAlpha=ko; photoSticker(KEBAB,kx,ky,lerp(560,285,kM),p(t,-.3,.15),t); x.restore();
+    if(t<2.1){ const kt=p(t,.35,.7); x.save(); x.globalAlpha=clamp(kt*2)*(1-p(t,1.9,2.1)); x.translate(kx+250,ky-260); x.rotate(Math.sin(t*5)*.18);
+      ssCard(-100,-44,200,88,24,YEL,null); text('€€€',0,4,F(900,46),'#3A2A00'); x.restore(); }
+    // app on the right end
+    const ka=p(t,3.0,3.35); if(ka>0){ const ax=pv[0]+320, ay=pv[1]-110+Math.sin(tilt)*-320; x.save(); x.globalAlpha=ko;
+      x.save(); x.translate(ax,ay); const e=eBack(ka); x.scale(e,e); ssLogo(0,0,170); x.restore();
+      ssChip(ax,ay-150,'nuo 2,99 €',p(t,3.4,3.75),YEL,'#3A2A00',38); ssChip(ax,ay+140,'Išlaikyta',p(t,5.1,5.45),'#12281C',S.green,32,(cx,cy,r)=>ssCheck(cx,cy,r)); x.restore(); } }
+
+  // ---- B. random tests pile up → confused at the exam (6.8 – 17.3) ----
+  if(t>6.8&&t<17.35){ const ko=1-p(t,17.0,17.3), away=eIn(p(t,12.6,13.2));
+    PILE.forEach((c,i)=>{ const k=p(t,c.t0,c.t0+.45); if(k<=0||away>=1) return; const e=eOut5(k);
+      x.save(); x.globalAlpha=ko*(1-away); x.translate(lerp(c.x+Math.cos(c.from)*900,c.x,e),lerp(c.y+Math.sin(c.from)*900,c.y,e)-away*1400*(i%2?1:.7)); x.rotate(c.rot*e+away*(i%2?1:-1));
+      x.scale(.9,.9); miniTest(380,300,i); x.restore(); });
+    [11.45,12.0].forEach((ts,i)=>{ const k=p(t,ts,ts+.35); if(k<=0||k>=1) return; x.save(); x.globalAlpha=Math.sin(k*Math.PI); x.translate(W/2+(i?120:-120),700-k*120); x.rotate(i?.1:-.1);
+      text('sprendi!',0,0,F(900,90),YEL); x.restore(); });
+    const kq=p(t,13.0,13.5); if(kq>0){ x.save(); x.globalAlpha=clamp(kq*2)*ko; x.translate(W/2,760+(1-eOut(kq))*140); miniTest(640,520,1); x.restore();
+      x.save(); x.globalAlpha=ko; sticker('🤔',W/2,1150,200,p(t,13.9,14.25),t); x.restore();
+      [[260,480,14.2],[820,520,14.45],[180,900,14.7],[900,960,14.95]].forEach(([qx,qy,q0],i)=>{ const k=p(t,q0,q0+.3); if(k<=0) return;
+        x.save(); x.globalAlpha=ko*clamp(k*2); x.translate(qx,qy+Math.sin(t*3+i)*12); x.rotate(Math.sin(t*2+i)*.2); const e=eBack(k); x.scale(e,e); text('?',0,0,F(900,120),S.red); x.restore(); });
+      bounceText('KODĖL?',W/2,420,140,S.red,15.3,t,{wiggle:.05,outT:17.0}); } }
+
+  // ---- C. learning by topic (17.3 – 29.1) ----
+  if(t>17.3&&t<20.0){ const ko=1-p(t,19.7,19.95); x.save(); x.globalAlpha=ko;
+    ssChip(W/2,420,'Teminis testas',p(t,17.4,17.75),S.green,S.gdark,40);
+    TOPICS.forEach((tp,i)=>{ const k=p(t,17.7+i*.17,18.1+i*.17); if(k<=0) return; const col=i%2, row=Math.floor(i/2);
+      const w=tw(tp,F(700,34))+60; const cx=W/2+(col?1:-1)*230, cy=580+row*150; x.save(); x.globalAlpha*=clamp(k*2); x.translate(cx,cy+(1-eOut(k))*60); const e=eBack(k); x.scale(e,e);
+      ssCard(-Math.min(w,430)/2,-50,Math.min(w,430),100,50,S.card2,FUN[i%6],3); text(tp,0,2,F(700,tp.length>18?26:34),S.text); x.restore(); });
+    x.restore(); }
+  if(t>19.8&&t<22.15){ const ko=1-p(t,21.85,22.1);
+    bounceText('NE KALTI',W/2,620,140,'#FFFFFF',19.85,t,{outT:21.85}); const ks=p(t,20.45,20.7);
+    if(ks>0){ x.save(); x.globalAlpha=ko; x.strokeStyle=S.red; x.lineWidth=18; x.lineCap='round'; x.beginPath(); x.moveTo(170,630); x.lineTo(lerp(170,910,eOut(ks)),610); x.stroke(); x.restore(); }
+    bounceText('SUPRASTI',W/2,840,150,S.green,20.85,t,{wiggle:.04,outT:21.85});
+    x.save(); x.globalAlpha=ko; sticker('🧠',W/2,1080,190,p(t,21.1,21.4),t); x.restore(); }
+  if(t>22.05&&t<24.6){ const ko=1-p(t,24.3,24.55), snap=eOut5(p(t,22.3,23.2)); const r=rng(9);
+    TILES.forEach((f,i)=>{ const gx=W/2+((i%2)?150:-150), gy=720+(i>1?300:0); const sx=r()*W, sy=300+r()*900, sr=(r()-.5)*2.5;
+      const k=p(t,22.1+i*.05,22.35+i*.05); if(k<=0) return; x.save(); x.globalAlpha=ko*clamp(k*2); x.translate(lerp(sx,gx,snap),lerp(sy,gy,snap)); x.rotate(sr*(1-snap));
+      ssCard(-140,-140,280,280,40,S.card,snap>=1?S.green:S.line,snap>=1?4:2); f(0,0,190); x.restore(); });
+    if(t>23.2) confetti(t,23.2,W/2,870,50,12); }
+  if(t>24.6&&t<29.2){ const ko=1-p(t,28.85,29.15);
+    [['Ženklai',24.75,(a,b)=>signWarn(a,b,170,SYM.excl)],['Pirmumas',25.55,(a,b)=>signPriority(a,b,190)],['Sankryžos',26.25,(a,b)=>crossroads(a,b,190)]].forEach(([lb,t0,ic],i)=>{
+      const k=p(t,t0,t0+.4); if(k<=0) return; const cx=W/2+(i-1)*320, cy=760; x.save(); x.globalAlpha=ko*clamp(k*2); x.translate(cx,cy+(1-eOut(k))*90+Math.sin(t*2.5+i)*6); const e=eBack(k); x.scale(e,e);
+      ssCard(-145,-190,290,380,40,S.card,S.line,2); ic(0,-40); text(lb,0,130,F(800,40),S.text); x.restore();
+      ssCheck(cx+110,cy-180,34,S.green,p(t,27.6+i*.12,27.85+i*.12)*ko); });
+    x.save(); x.globalAlpha=ko; sticker('💡',W/2,450,190,p(t,27.4,27.75),t); x.restore(); if(t>27.6) confetti(t,27.6,W/2,560,60,14); }
+
+  // ---- D. failing again and again (29.1 – 35.8) ----
+  if(t>29.1&&t<35.85){ const ko=1-p(t,35.5,35.8);
+    x.save(); x.globalAlpha=ko; sticker('🤔',W/2,520,210,p(t,29.15,29.5),t); x.restore();
+    [['2-as bandymas',31.5,-150,-.06],['3-ias bandymas',32.3,150,.06]].forEach(([lb,t0,dx,rot],i)=>{ const k=p(t,t0,t0+.35); if(k<=0) return;
+      x.save(); x.globalAlpha=ko*clamp(k*2); x.translate(W/2+dx,900+i*60); x.rotate(rot); const e=eBack(k); x.scale(e,e);
+      ssCard(-260,-150,520,300,36,S.card,S.line,2); text(lb,0,-80,F(700,38),S.mute);
+      x.save(); x.rotate(-.1); x.lineWidth=8; x.strokeStyle=S.red; rr(-220,-30,440,110,18); x.stroke(); text('NEIŠLAIKYTA',0,27,F(900,56),S.red); x.restore(); x.restore(); });
+    const kn=p(t,34.2,34.5); if(kn>0){ x.save(); x.globalAlpha=ko; ssChip(W/2,1230,'mokosi ne taip',kn,S.redBg,S.red,40,(cx,cy,r)=>ssCross(cx,cy,r)); x.restore(); } }
+
+  // ---- E. CTA (35.8 – 41) ----
+  if(t>35.8){ ssLockup(W/2,540,p(t,35.85,36.4)); bounceText('ketlyga.lt',W/2,700,120,S.green,36.2,t,{wiggle:.02});
+    ssButton(W/2,900,'Išbandyk nemokamai',p(t,36.8,37.2),t);
+    const kb=p(t,37.2,37.6); if(kb>0){ x.save(); const bob=Math.sin(t*6)*10; ssChip(W/2,1060+bob,'Nuoroda bio',kb,S.card2,S.text,40,(cx,cy,r)=>{ x.save(); x.font=EMF(r*2); x.textAlign='center'; x.textBaseline='middle'; x.fillText('👆',cx,cy); x.restore(); }); x.restore(); }
+    confetti(t,36.85,W/2,900,70,21); const kc=p(t,37.6,40.8); if(kc>0&&kc<1) car(lerp(-220,W+220,kc),1240,220,S.green,t); }
+
+  ssCaptions(t,CUES);
+  ssFinish(t); }
+
+window.renderAudio=async function(){ const K=synthKit(T); musicLofi(K,T,.45);
+  try{ const r=await fetch('vo/jessica_kebabas.mp3'); const buf=await K.ctx.decodeAudioData(await r.arrayBuffer()); const s=K.ctx.createBufferSource(); s.buffer=buf;
+    const g=K.ctx.createGain(); g.gain.value=1.1; s.connect(g); g.connect(K.ctx.destination); s.start(VO); }catch(e){ console.error('voice',e); }
+  boing(K,.15,.6); K.whoosh(2.1,.4,.12); K.thunk(3.4,.35); K.pop(3.45,700,.1); K.chime(5.2,.07,880);
+  PILE.forEach(c=>K.whoosh(c.t0+.15,.25,.07)); [11.45,12.0].forEach(tt=>K.pop(tt,650,.09)); K.whoosh(12.7,.5,.12); K.thunk(15.3,.3);
+  K.pop(17.45,600,.1); for(let i=0;i<8;i++) K.click(17.7+i*.17,.12); K.thunk(20.5,.3); K.chime(20.9,.08,987.77);
+  K.whoosh(22.3,.6,.12); K.pop(23.2,760,.12); [24.75,25.55,26.25].forEach((tt,i)=>K.pop(tt,640+i*90,.1)); K.chime(27.45,.1,1046.5);
+  K.pop(29.2,520,.08); K.thunk(31.55,.28); K.thunk(32.35,.28); K.whoosh(35.85,.4,.14); K.pop(36.85,700,.1); K.chime(36.9,.09,1174.7); horn(K,38.3,.6);
+  return await K.ctx.startRendering(); };
+engineInit();
+</script>
+</body>
+</html>

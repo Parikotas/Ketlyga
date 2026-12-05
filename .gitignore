@@ -1,0 +1,8 @@
+﻿# rendered videos are too large for GitHub
+*.mp4
+*.mov
+*.webm
+*.mkv
+Thumbs.db
+desktop.ini
+.DS_Store

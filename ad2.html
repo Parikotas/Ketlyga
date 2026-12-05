@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saugus startas – 2 Rangai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#070B15;color:#E8ECF2;font-family:Inter,sans-serif}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+  canvas{height:84vh;aspect-ratio:9/16;box-shadow:0 10px 40px #0008;background:#000}
+  .bar{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap;justify-content:center}
+  button{background:#34D06B;color:#052E14;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+  input[type=range]{width:300px} label{display:flex;gap:4px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div class="bar">
+    <button id="play">▶ Play</button>
+    <input id="scrub" type="range" min="0" max="17.5" step="0.01" value="0"><span id="tl">0.00s</span>
+    <label><input id="safe" type="checkbox"> Reels safe zones</label>
+    <button id="exp">⬇ Export MP4</button><span id="status"></span>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
+<script src="../engine.js"></script>
+<script src="ss.js"></script>
+<script src="scripts.js"></script>
+<script src="vo/timing.js"></script>
+<script>
+// =====================================================================
+//  Saugus startas — Ad 2 "Rangai" · gamification angle · 17.5 s
+//  boring rulebook → game HUD → points & level-ups → rank ladder → leaderboard → CTA
+// =====================================================================
+window.T=17.5; window.FPS=30; window.NAME='saugus_startas_2_rangai.mp4'; window.PREVIEW_T=1.2;
+const TL=ssTimeline('ad2',SCRIPTS.ad2); window.T=TL.T; const CUES=TL.cues;
+const RANKS=[['Bronza','#CD7F32','0–299 tšk.'],['Sidabras','#C3CBD6','300–599 tšk.'],['Auksas','#F5B83D','600–899 tšk.'],['Platina','#5ED3C4','900–1199 tšk.'],
+  ['Deimantas','#6EA8FF','1200–1499 tšk.'],['Meistras','#B07CFF','nuo 1500 tšk.'],['Vairavimo meistras','#34D06B','50 geriausių Meistrų']];
+const LEVELS=[['Bronza III',RANKS[0][1]],['Bronza II',RANKS[0][1]],['Bronza I',RANKS[0][1]],['Sidabras III',RANKS[1][1]]];
+const LINES=(()=>{ const r=rng(11); return Array.from({length:40},()=>.45+r()*.5); })();
+
+function badge(cx,cy,s,col,label,k=1){ if(k<=0) return; x.save(); x.translate(cx,cy); const e=eBack(k); x.scale(e,e); shadow(36,12,.55,'0,0,0');
+  x.beginPath(); x.moveTo(0,-s*.55); x.lineTo(s*.48,-s*.36); x.lineTo(s*.44,s*.12); x.quadraticCurveTo(s*.3,s*.46,0,s*.6); x.quadraticCurveTo(-s*.3,s*.46,-s*.44,s*.12); x.lineTo(-s*.48,-s*.36); x.closePath();
+  const g=x.createLinearGradient(0,-s*.55,0,s*.6); g.addColorStop(0,mixHex(col,'#ffffff',.38)); g.addColorStop(1,mixHex(col,'#000000',.38)); x.fillStyle=g; x.fill(); noShadow();
+  x.lineWidth=s*.045; x.strokeStyle=mixHex(col,'#ffffff',.6); x.stroke(); if(label) text(label,0,s*.03,F(900,s*.3),'#0B1120'); x.restore(); }
+function crown(cx,cy,s,col){ x.save(); x.translate(cx,cy); x.beginPath(); x.moveTo(-s*.5,s*.3); x.lineTo(-s*.5,-s*.2); x.lineTo(-s*.25,s*.05); x.lineTo(0,-s*.35); x.lineTo(s*.25,s*.05); x.lineTo(s*.5,-s*.2); x.lineTo(s*.5,s*.3); x.closePath(); x.fillStyle=col; x.fill(); x.restore(); }
+
+function draw(tn){ const t=TL.warp(tn); globalT=t;
+  ssBg(t, t<2.7?'138,150,171':(t<9.8?'245,184,61':'52,208,107'), t<2.7?.6:1);
+
+  // ---- 1. the boring rulebook (0 – 3.0) ----
+  if(t<3.05){ const ko=p(t,2.5,3.0); x.save(); x.translate(W/2,790); x.globalAlpha=1-ko; const sc=1-ko*.25; x.scale(sc,sc); x.rotate(ko*.08);
+    ssCard(-410,-450,820,900,36); text('Kelių eismo taisyklės',-350,-380,F(800,44),S.text,'left'); x.fillStyle=S.line; x.fillRect(-350,-338,700,2);
+    x.save(); rr(-410,-320,820,750,0); x.clip(); const off=t*70;
+    for(let i=0;i<40;i++){ const yy=-300+i*46-off; if(yy<-330||yy>440) continue; const para=i%6===0;
+      if(para) text(`${Math.floor(i/6)+12}.${i%3+1}.`,-350,yy,F(700,26),S.mute,'left');
+      rr(para?-280:-350,yy-8,(para?620:700)*LINES[i],16,8); x.fillStyle=para?'#3A4660':'#2A3549'; x.fill(); }
+    x.restore(); x.restore();
+    [0,1,2].forEach(i=>{ const k=p(t,.5+i*.35,1.6+i*.35); if(k<=0||k>=1) return; x.save(); x.globalAlpha=Math.sin(k*Math.PI)*(1-ko);
+      text('z',820+i*40+Math.sin(k*6)*14,420-k*170-i*30,F(800,60+i*16),S.mute); x.restore(); }); }
+
+  // ---- 2+3. game HUD: level badge, points, level-ups (2.6 – 9.9) ----
+  if(t>2.6&&t<10.0){ const kIn=p(t,2.65,3.05), ko=p(t,9.55,9.95); x.save(); x.globalAlpha=1-ko;
+    const lvT=[4.9,6.1,7.3,8.5]; let lv=0; for(let i=1;i<4;i++) if(t>=lvT[i]) lv=i;
+    const flash=Math.max(0,...lvT.slice(1).map(tt=>t>=tt?1-p(t,tt,tt+.5):0));
+    // badge
+    const bs=300*(1+.12*flash); const [ln,lc]=LEVELS[lv];
+    if(flash>0){ x.save(); x.globalAlpha*=flash*.8; ring(W/2,560,200+(1-flash)*220,10,lc); x.restore(); }
+    badge(W/2,560,bs,lc,ln.split(' ')[1],kIn);
+    fadeLine(ln,W/2,800,F(900,64),S.text,kIn,24);
+    // level progress (0–100 per level)
+    const segT=lv<3?clamp((t-lvT[lv])/1.2):clamp((t-lvT[3])/1.2)*.35; const prog=t<4.9?0:segT;
+    if(kIn>0){ x.save(); x.globalAlpha*=kIn; ssBar(190,880,700,22,prog,lc); text(`${Math.round(prog*100)} / 100 tšk.`,W/2,945,F(600,32),S.mute); x.restore(); }
+    // exam tickets "+15 tšk."
+    for(let i=0;i<9;i++){ const ts=4.95+i*.42; const k=p(t,ts,ts+.9); if(k<=0||k>=1) continue; const a=Math.sin(k*Math.PI);
+      x.save(); x.globalAlpha*=a; const yy=1180-eOut(k)*130, xx=W/2+((i%3)-1)*290;
+      ssCard(xx-130,yy-46,260,92,46,'#12281C',S.green,3); ssCheck(xx-80,yy,24); text(`+${[15,17,15,19,15,21,17,15,18][i]}`,xx+25,yy+2,F(900,44),S.green); x.restore(); }
+    x.restore(); }
+
+  // ---- 4. rank ladder (9.7 – 12.6) ----
+  if(t>9.7&&t<12.65){ const kIn=p(t,9.7,10.1), ko=p(t,12.2,12.6), scroll=eInOut(p(t,9.9,12.0)); x.save(); x.globalAlpha=kIn*(1-ko);
+    const rowH=190, baseY=1180+scroll*(rowH*6-760);
+    RANKS.forEach((r,i)=>{ const cy=baseY-i*rowH; if(cy<120||cy>1250) return; const reached=scroll*6>=i-.15; const hl=Math.abs(scroll*6-i)<.5;
+      const fb=clamp((1250-cy)/110)*clamp((cy-120)/110);
+      x.save(); x.globalAlpha*=(reached?1:.45)*fb; ssCard(140,cy-74,800,148,32,hl?'#12281C':S.card,hl?r[1]:S.line,hl?4:2);
+      badge(240,cy,120,r[1],i===6?null:'',1); if(i===6) crown(240,cy-4,52,'#0B1120');
+      text(r[0],330,cy-20,F(800,46),S.text,'left'); text(r[2],330,cy+30,F(500,30),S.mute,'left'); x.restore(); });
+    x.restore(); }
+
+  // ---- 5. leaderboard (12.3 – 15.0) ----
+  if(t>12.3&&t<15.05){ const kIn=p(t,12.35,12.8), ko=p(t,14.6,15.0); x.save(); x.globalAlpha=kIn*(1-ko); x.translate(0,(1-eOut(kIn))*80);
+    ssCard(110,330,860,950,40); crown(W/2,420,70,S.amber); text('Lyderių lentelė',W/2,505,F(800,48),S.text);
+    const you=eOut(p(t,13.0,14.0)); const youRow=lerp(6.6,4,you);
+    for(let i=0;i<6;i++){ const cy=620+i*112; ssCard(150,cy-46,780,92,24,S.card2,S.line);
+      text(String(i+1),200,cy+2,F(800,36),i<3?S.amber:S.mute); rr(250,cy-12,[300,260,330,240,280,300][i],24,12); x.fillStyle='#33405A'; x.fill();
+      rr(780,cy-12,110,24,12); x.fillStyle='#2A3549'; x.fill(); }
+    const cy=620+youRow*112; x.save(); shadow(40,10,.6,'52,208,107'); ssCard(140,cy-52,800,104,26,'#12281C',S.green,4); noShadow(); x.restore();
+    text('Tu?',260,cy+2,F(900,44),S.green,'left'); ssCheck(870,cy,26,S.green,p(t,13.9,14.2));
+    ssChip(W/2,1335,'Vairavimo meistras – 50 geriausių',p(t,13.2,13.6),S.card2,S.text,32,(a,b,r)=>crown(a,b,r*1.4,S.green));
+    x.restore(); }
+
+  // ---- 6. CTA (14.8 – 17.5) ----
+  if(t>14.75){ const k=p(t,14.8,15.4);
+    [[190,430,0],[890,410,2],[175,1180,4],[905,1200,5]].forEach(([bx,by,ri],i)=>{ const kk=p(t,14.9+i*.08,15.5+i*.08); if(kk<=0) return;
+      x.save(); x.globalAlpha=.4*kk; badge(bx,by+Math.sin(t*1.5+i)*12,130,RANKS[ri][1],'',kk); x.restore(); });
+    ssLockup(W/2,680,k); ssButton(W/2,910,'Išbandyk nemokamai',p(t,15.3,15.75),t); ssUrl(1060,p(t,15.7,16.2)); }
+
+  ssCaptions(tn,CUES);
+  ssFinish(tn);
+}
+
+window.renderAudio=async function(){ const K0=synthKit(T); const hasVO=await ssVoice(K0,'ad2',CUES); const K=ssWarpK(K0,TL);
+  musicArcade(K0,T,hasVO?.5:1,TL.unwarp(2.95));
+  K.whoosh(2.75,.5,.22); K.impact(2.95,.45); for(let i=0;i<9;i++) ssCoin(K0,TL.unwarp(4.95+i*.42),.9);
+  [6.1,7.3,8.5].forEach((tt,i)=>K.chime(tt,.12,[659.25,739.99,880][i])); K.whoosh(9.8,.5,.2); K.riser(10.0,12.0,.12);
+  K.chime(12.05,.12,987.77); K.whoosh(12.4,.4,.18); K.pop(14.0,720,.16); K.whoosh(14.85,.4,.2); K.pop(15.35,700,.16);
+  return await K.ctx.startRendering(); };
+engineInit();
+</script>
+</body>
+</html>

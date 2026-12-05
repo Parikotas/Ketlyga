@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ketlyga.lt – Fun 1 Perlaikymas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#070B15;color:#E8ECF2;font-family:Inter,sans-serif}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+  canvas{height:84vh;aspect-ratio:9/16;box-shadow:0 10px 40px #0008;background:#000}
+  .bar{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap;justify-content:center}
+  button{background:#34D06B;color:#052E14;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+  input[type=range]{width:300px} label{display:flex;gap:4px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div class="bar">
+    <button id="play">▶ Play</button>
+    <input id="scrub" type="range" min="0" max="12.5" step="0.01" value="0"><span id="tl">0.00s</span>
+    <label><input id="safe" type="checkbox"> Reels safe zones</label>
+    <button id="exp">⬇ Export MP4</button><span id="status"></span>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
+<script src="../engine.js"></script>
+<script src="ss.js"></script>
+<script src="fun.js"></script>
+<script>
+// ketlyga.lt — FUN 1 "Perlaikymas" · 12.5 s · no voice
+window.T=12.5; window.FPS=30; window.NAME='ketlyga_fun_1_perlaikymas.mp4'; window.PREVIEW_T=1.0;
+const BILLS=(()=>{ const r=rng(21); return Array.from({length:9},()=>({dx:(r()-.5)*700, dy:-500-r()*600, rot:(r()-.5)*3, d:r()*.5, s:90+r()*60})); })();
+
+function draw(t){ globalT=t; funBg(t, t<5.6?'239,68,68':'52,208,107');
+  x.save(); x.translate(shake(t,.55,.35,20)+shake(t,3.3,.3,14),0);
+
+  // 1 — "Neišlaikei teorijos?" + crying sticker + red crosses (0–2.8)
+  if(t<2.85){ bounceText('NEIŠLAIKEI',W/2,620,132,'#FFFFFF',-.3,t,{outT:2.5});
+    bounceText('teorijos?',W/2,770,104,S.red,.25,t,{outT:2.5});
+    const ko=1-p(t,2.5,2.75); sticker('😭',W/2,1010,250,p(t,.45,.8)*ko,t);
+    [[230,960,.6],[860,920,.75],[300,1160,.9],[800,1140,1.05]].forEach(([cx,cy,t0])=>ssCross(cx,cy,48*eBack(p(t,t0,t0+.25)),p(t,t0,t0+.15)*ko)); }
+
+  // 2 — "Perlaikymas 10 €" + money flies away (2.8–5.6)
+  if(t>2.8&&t<5.65){ bounceText('Perlaikymas',W/2,560,96,'#FFFFFF',2.82,t,{outT:5.3});
+    bounceText('Regitroje',W/2,680,72,S.mute,3.0,t,{outT:5.3});
+    const kp=p(t,3.2,3.6), ko=1-p(t,5.3,5.55); x.save(); x.translate(W/2,900); const e=eBack(kp); x.scale(e*(1+.04*Math.sin(t*10)),e); x.globalAlpha=clamp(kp*3)*ko;
+    text('10 €',0,16,F(900,250),'rgba(0,0,0,.45)'); text('10 €',0,0,F(900,250),YEL); x.restore();
+    BILLS.forEach((b,i)=>{ const k=p(t,3.7+b.d,5.4+b.d); if(k<=0||k>=1) return; x.save(); x.globalAlpha=Math.sin(k*Math.PI)*ko;
+      emoji('💸',W/2+b.dx*eOut(k),950+b.dy*eOut(k),b.s,1,b.rot*k); x.restore(); }); }
+
+  // 3 — "Saugus startas – pigiau! nuo 2,99 €" + confetti (5.6–8.8)
+  if(t>5.6&&t<8.85){ bounceText(BRAND,W/2,520,84,S.green,5.62,t,{outT:8.5});
+    bounceText('PIGIAU!',W/2,680,170,'#FFFFFF',5.85,t,{wiggle:.05,outT:8.5});
+    bounceText('nuo 2,99 €',W/2,880,120,YEL,6.35,t,{outT:8.5});
+    ssChip(W/2,1040,'Vienkartinis mokėjimas',p(t,6.9,7.25)*(1-p(t,8.5,8.75)),S.card2,S.text,38,(cx,cy,r)=>ssCheck(cx,cy,r));
+    sticker('🤑',870,400,170,p(t,6.6,6.95)*(1-p(t,8.5,8.75)),t); confetti(t,6.45,W/2,880,80,3); }
+
+  // 4 — CTA + car (8.8–12.5)
+  if(t>8.75){ ssLockup(W/2,600,p(t,8.8,9.35)); ssButton(W/2,830,'Išbandyk nemokamą testą',p(t,9.25,9.7),t);
+    ssUrl(975,p(t,9.6,10.0)); fadeLine('Nesusijusi su AB „Regitra“',W/2,1085,F(500,26),'#5B667C',p(t,9.8,10.2),10);
+    confetti(t,9.35,W/2,830,70,7); const kc=p(t,9.0,12.4); if(kc>0&&kc<1) car(lerp(-220,W+220,kc),1270,240,S.green,t); }
+  x.restore(); flash(t,2.8); flash(t,5.6,.3,'52,208,107');
+  ssFinish(t); }
+
+window.renderAudio=async function(){ const K=synthKit(T); musicTenseToBright(K,T,1,2.8); sadTrombone(K,.35,1.1);
+  [.6,.75,.9,1.05].forEach(tt=>K.thunk(tt,.45)); K.whoosh(2.85,.35,.22); boing(K,3.25); for(let i=0;i<5;i++) K.whoosh(3.8+i*.25,.3,.12);
+  K.whoosh(5.65,.35,.22); boing(K,5.9); K.chime(6.4,.14,783.99); K.impact(6.4,.35); K.pop(6.95,700,.16);
+  K.whoosh(8.8,.4,.2); K.pop(9.3,640,.16); K.chime(9.35,.12,1046.5); horn(K,10.3,1.1);
+  return await K.ctx.startRendering(); };
+engineInit();
+</script>
+</body>
+</html>

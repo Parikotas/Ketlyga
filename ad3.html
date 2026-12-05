@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saugus startas – 3 Viskas vienoje vietoje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#070B15;color:#E8ECF2;font-family:Inter,sans-serif}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+  canvas{height:84vh;aspect-ratio:9/16;box-shadow:0 10px 40px #0008;background:#000}
+  .bar{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap;justify-content:center}
+  button{background:#34D06B;color:#052E14;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+  input[type=range]{width:300px} label{display:flex;gap:4px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div class="bar">
+    <button id="play">▶ Play</button>
+    <input id="scrub" type="range" min="0" max="17.5" step="0.01" value="0"><span id="tl">0.00s</span>
+    <label><input id="safe" type="checkbox"> Reels safe zones</label>
+    <button id="exp">⬇ Export MP4</button><span id="status"></span>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
+<script src="../engine.js"></script>
+<script src="ss.js"></script>
+<script src="scripts.js"></script>
+<script src="vo/timing.js"></script>
+<script>
+// =====================================================================
+//  Saugus startas — Ad 3 "Viskas vienoje vietoje" · product tour · 17.5 s
+//  app home → rules search → all road signs → shuffled tests → "Mano klaidos" → free test CTA
+// =====================================================================
+window.T=17.5; window.FPS=30; window.NAME='saugus_startas_3_viskas.mp4'; window.PREVIEW_T=1.2;
+const TL=ssTimeline('ad3',SCRIPTS.ad3); window.T=TL.T; const CUES=TL.cues;
+const SIGNS=[(a,b,s)=>signWarn(a,b,s,SYM.excl),(a,b,s)=>signStop(a,b,s),(a,b,s)=>signRound(a,b,s,SYM.num('50')),
+  (a,b,s)=>signPriority(a,b,s),(a,b,s)=>signRound(a,b,s,SYM.arrowUp,true),(a,b,s)=>signYield(a,b,s),
+  (a,b,s)=>signRound(a,b,s,SYM.bar),(a,b,s)=>signWarn(a,b,s,SYM.walker),(a,b,s)=>signRound(a,b,s,SYM.num('30'))];
+const QUERY='sankryža';
+
+function homeScreen(iw,ih,t){ ssAppBar(iw);
+  text('Pasiruošk Regitros',40,250,F(800,46),S.text,'left'); text('teorijos egzaminui',40,306,F(800,46),S.text,'left');
+  rr(40,350,iw-80,16,8); x.fillStyle=S.line; x.fill(); rr(40,382,(iw-80)*.7,16,8); x.fill();
+  rr(40,440,iw-80,86,20); x.fillStyle=S.green; x.fill(); text('Išbandyk nemokamą testą',iw/2,484,F(700,30),S.gdark);
+  [['Teorija','Visas KET tekstas su paieška'],['Kelio ženklai','Visi ženklai pagal grupes'],['Kortelės','Ženklai ir taisyklės kortelėmis']].forEach(([a,b],i)=>{
+    const cy=570+i*140; ssCard(30,cy,iw-60,120,24); text(a,60,cy+44,F(700,32),S.text,'left'); text(b,60,cy+86,F(500,24),S.mute,'left'); }); }
+function searchScreen(iw,ih,t){ ssAppBar(iw); text('Teorija',40,232,F(800,46),S.text,'left');
+  const n=Math.floor(clamp((t-2.95)/.9)*QUERY.length), q=QUERY.slice(0,n);
+  ssCard(30,280,iw-60,84,42,S.card2,S.green,3); ring(84,322,15,4,S.mute); capsule(98,336,12,4,S.mute);
+  text(q+(Math.floor(t*3)%2&&n<QUERY.length?'|':''),120,324,F(600,32),S.text,'left');
+  if(n>=QUERY.length){ for(let i=0;i<4;i++){ const k=p(t,3.95+i*.12,4.3+i*.12); if(k<=0) continue; const cy=400+i*150; x.save(); x.globalAlpha*=k; x.translate(0,(1-eOut(k))*30);
+      ssCard(30,cy,iw-60,130,22); rr(60,cy+30,90,16,8); x.fillStyle=S.green; x.fill();
+      rr(60,cy+66,(iw-120)*.32,18,9); x.fillStyle='rgba(52,208,107,.35)'; x.fill(); text('sankryža',64,cy+76,F(700,22),S.text,'left');
+      rr(60+(iw-120)*.36,cy+66,(iw-120)*.6,18,9); x.fillStyle=S.line; x.fill(); rr(60,cy+96,(iw-120)*.8,14,7); x.fill(); x.restore(); } } }
+
+function draw(tn){ const t=TL.warp(tn); globalT=t; ssBg(t);
+
+  // ---- 1+2a. phone: home → search (0 – 5.0) ----
+  if(t<5.1){ const ko=p(t,4.6,5.05); const sw=p(t,2.6,2.95);
+    ssPhone(W/2-ko*120,800,600,1100,1-ko,(iw,ih)=>{
+      if(sw<1){ x.save(); x.globalAlpha*=1-sw; x.translate(-sw*120,0); homeScreen(iw,ih,t); x.restore(); }
+      if(sw>0){ x.save(); x.globalAlpha*=sw; x.translate((1-sw)*120,0); searchScreen(iw,ih,t); x.restore(); } }, -.02*(1-ko)); }
+
+  // ---- 2b. every road sign (4.7 – 7.0) ----
+  if(t>4.7&&t<7.05){ const ko=p(t,6.6,7.0); x.save(); x.globalAlpha=1-ko;
+    SIGNS.forEach((fn,i)=>{ const k=p(t,4.75+i*.07,5.25+i*.07); if(k<=0) return; const cx=230+(i%3)*310, cy=390+Math.floor(i/3)*290;
+      x.save(); x.translate(cx,cy+Math.sin(t*2+i)*6); const e=eBack(k); x.scale(e,e); x.rotate((1-k)*.4); ssCard(-125,-125,250,250,40,S.card,S.line); fn(0,0,170); x.restore(); });
+    ssChip(W/2,1225,'Visi kelio ženklai ir ženklinimas',p(t,5.4,5.8),S.card2,S.text,34); x.restore(); }
+
+  // ---- 3. tests shuffle (6.8 – 10.2) ----
+  if(t>6.8&&t<10.25){ const kIn=p(t,6.85,7.3), ko=p(t,9.85,10.2); x.save(); x.globalAlpha=kIn*(1-ko);
+    const swaps=[7.6,8.3,9.0]; let order=[0,1,2]; let anim=0, active=-1;
+    swaps.forEach((ts,si)=>{ if(t>=ts+.45) order=[...order.slice(1),order[0]]; else if(t>=ts){ anim=eInOut(p(t,ts,ts+.45)); active=order[0]; } });
+    const ANS=[['A','B','C'],['C','A','B'],['B','C','A']];
+    const drawCard=(id,depth,lift)=>{ const cy=760-depth*40+lift; const sc=1-depth*.05; x.save(); x.translate(W/2+lift*.8,cy); x.scale(sc,sc); x.rotate((depth-1)*.035+lift*.0008);
+      ssCard(-380,-400,760,800,40,depth===0?S.card2:S.card,S.line,2); text(`Klausimas ${[7,14,23][id]}/30`,-320,-330,F(600,30),S.mute,'left');
+      signRound(-200,-170,170,[SYM.num('50'),SYM.arrowUp,SYM.bar][id],id===1);
+      rr(-60,-210,380,22,11); x.fillStyle='#33405A'; x.fill(); rr(-60,-160,300,22,11); x.fill();
+      ANS[(id+swaps.filter(s=>t>=s).length)%3].forEach((o,i)=>{ const oy=-10+i*120; ssCard(-330,oy,660,96,24,S.card,S.line); circle(-280,oy+48,26,S.line); text(o,-280,oy+49,F(700,28),S.text);
+        rr(-230,oy+38,[380,300,340][i],20,10); x.fillStyle='#2A3549'; x.fill(); }); x.restore(); };
+    const depthOf=id=>order.indexOf(id);
+    [...order].reverse().forEach(id=>{ if(id===active) return; drawCard(id,depthOf(id),0); });
+    if(active>=0){ const lift=Math.sin(anim*Math.PI)*-700; const d=lerp(0,2,anim); drawCard(active,d,lift); }
+    x.restore(); }
+
+  // ---- 4. "Mano klaidos" (10.0 – 13.3) ----
+  if(t>10.0&&t<13.35){ const kIn=p(t,10.05,10.5), ko=p(t,12.9,13.3); x.save(); x.globalAlpha=kIn*(1-ko); x.translate(0,(1-eOut(kIn))*80);
+    ssCard(110,360,860,860,40); text('Mano klaidos',170,450,F(800,52),S.text,'left');
+    const fixed=[11.2,11.55,11.9,12.25].filter(tt=>t>=tt).length; ssChip(840,450,String(4-fixed),1,fixed===4?'#12281C':S.redBg,fixed===4?S.green:S.red,34);
+    for(let i=0;i<4;i++){ const cy=580+i*150, fx=p(t,11.2+i*.35,11.45+i*.35); ssCard(150,cy-58,780,116,26,fx>=1?'#12281C':S.card2,fx>=1?S.green:S.line,fx>=1?3:2);
+      if(fx<1) ssCross(220,cy,32,1-fx); if(fx>0) ssCheck(220,cy,32,S.green,fx);
+      rr(280,cy-26,[480,420,500,380][i],20,10); x.fillStyle='#33405A'; x.fill(); rr(280,cy+12,[300,340,260,320][i],16,8); x.fillStyle='#2A3549'; x.fill(); }
+    x.restore(); }
+
+  // ---- 5. CTA (13.0 – 17.5) ----
+  if(t>13.0){ const k=p(t,13.05,13.6);
+    ssLockup(W/2,470,p(t,15.2,15.8),.9);
+    x.save(); const e=eBack(k); x.translate(W/2,700); x.scale(e,e); x.globalAlpha=clamp(k*2); text('10 klausimų',0,0,F(900,140),S.text); x.restore();
+    fadeLine('be registracijos',W/2,820,F(700,60),S.green,p(t,13.4,13.9),24);
+    ssButton(W/2,1000,'Išbandyk nemokamą testą',p(t,13.9,14.35),t); ssUrl(1140,p(t,14.4,14.9)); }
+
+  ssCaptions(tn,CUES);
+  ssFinish(tn);
+}
+
+window.renderAudio=async function(){ const K0=synthKit(T); const hasVO=await ssVoice(K0,'ad3',CUES); const K=ssWarpK(K0,TL);
+  musicLofi(K0,T,hasVO?.5:1);
+  K.pop(.05,560,.15); K.whoosh(2.7,.3,.16); K.typing(2.95,3.85,.12); for(let i=0;i<4;i++) K.pop(3.95+i*.12,640+i*60,.1);
+  K.whoosh(4.75,.4,.2); for(let i=0;i<9;i++) K.pop(4.8+i*.07,560+i*40,.09); K.whoosh(6.9,.4,.18);
+  [7.6,8.3,9.0].forEach(tt=>K.whoosh(tt+.2,.3,.16)); K.whoosh(10.1,.4,.18); [11.2,11.55,11.9,12.25].forEach((tt,i)=>K.pop(tt,700+i*90,.14));
+  K.chime(12.4,.1,880); K.impact(13.1,.4); K.pop(14.0,700,.16);
+  return await K.ctx.startRendering(); };
+engineInit();
+</script>
+</body>
+</html>

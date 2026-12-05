@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saugus startas – 1 Perlaikymas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#070B15;color:#E8ECF2;font-family:Inter,sans-serif}
+  .wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+  canvas{height:84vh;aspect-ratio:9/16;box-shadow:0 10px 40px #0008;background:#000}
+  .bar{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap;justify-content:center}
+  button{background:#34D06B;color:#052E14;border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer}
+  input[type=range]{width:300px} label{display:flex;gap:4px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div class="bar">
+    <button id="play">▶ Play</button>
+    <input id="scrub" type="range" min="0" max="17.5" step="0.01" value="0"><span id="tl">0.00s</span>
+    <label><input id="safe" type="checkbox"> Reels safe zones</label>
+    <button id="exp">⬇ Export MP4</button><span id="status"></span>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js"></script>
+<script src="../engine.js"></script>
+<script src="ss.js"></script>
+<script src="scripts.js"></script>
+<script src="vo/timing.js"></script>
+<script>
+// =====================================================================
+//  Saugus startas — Ad 1 "Perlaikymas" · price angle · 17.5 s
+//  failed result → 10,00 € retake → cheaper plans → exam simulation → CTA
+// =====================================================================
+window.T=17.5; window.FPS=30; window.NAME='saugus_startas_1_perlaikymas.mp4'; window.PREVIEW_T=1.2;
+const TL=ssTimeline('ad1',SCRIPTS.ad1); window.T=TL.T; const CUES=TL.cues;
+const BAD=[3,8,12,17,21,26,28];
+const PLANS=[['7 dienos','2,99 €',''],['30 dienų','5,99 €','Populiariausias'],['Iki išlaikymo · 120 d.','9,99 €','Geriausia vertė']];
+
+function draw(tn){ const t=TL.warp(tn); globalT=t;
+  ssBg(t, t<6.3?'239,68,68':'52,208,107', 1);
+
+  // ---- 1. failed exam result (0 – 3.3) ----
+  if(t<3.35){ const kIn=eBack(p(t,0,.3)), kOut=p(t,2.85,3.3);
+    x.save(); x.translate(W/2,800-eIn(kOut)*1100); x.globalAlpha=1-kOut*.6; const sc=lerp(.88,1,kIn); x.scale(sc,sc);
+    if(t>.75&&t<1.1) x.translate(Math.sin(t*95)*12*(1-p(t,.75,1.1)),0);
+    ssCard(-410,-340,820,680,40);
+    text('Egzamino rezultatas',0,-262,F(700,44),S.text); text('30 klausimų',0,-205,F(500,32),S.mute);
+    for(let i=0;i<30;i++){ const cx=-315+(i%10)*70, cy=-110+Math.floor(i/10)*72, k=p(t,.03+i*.011,.16+i*.011);
+      if(k>0){ const bad=BAD.includes(i); circle(cx,cy,25*eBack(k),bad?S.red:S.green); } }
+    const ks=p(t,.68,.92); if(ks>0){ x.save(); x.translate(0,185); x.rotate(-.1); const s2=lerp(2.4,1,eOut(ks)); x.scale(s2,s2); x.globalAlpha*=clamp(ks*2);
+      x.lineWidth=10; x.strokeStyle=S.red; rr(-310,-72,620,144,22); x.stroke(); text('NEIŠLAIKYTA',0,5,F(900,80),S.red); x.restore(); }
+    x.restore(); }
+
+  // ---- 2. 10,00 € retake price (3.0 – 11.3) ----
+  if(t>2.95&&t<11.35){ const kIn=p(t,2.95,3.45), kMove=eInOut(p(t,6.55,7.15)), fo=1-p(t,10.9,11.3);
+    const y=lerp(lerp(-300,800,eOut5(kIn)),405,kMove), sc=lerp(1,.6,kMove);
+    x.save(); x.globalAlpha=fo*clamp(kIn*3); x.translate(W/2,y); x.scale(sc,sc);
+    ssCard(-390,-240,780,480,40,S.card,S.line);
+    text('Teorijos egzamino',0,-150,F(600,42),S.mute); text('perlaikymas Regitroje',0,-96,F(600,42),S.mute);
+    text('10,00 €',0,55,F(900,160),S.text);
+    const kStr=p(t,6.2,6.55); if(kStr>0){ x.strokeStyle=S.red; x.lineWidth=18; x.lineCap='round'; x.beginPath(); x.moveTo(-280,62); x.lineTo(lerp(-280,280,eOut(kStr)),48); x.stroke(); }
+    x.restore(); }
+
+  // ---- 3. plans (6.7 – 11.3) ----
+  if(t>6.7&&t<11.35){ const fo=1-p(t,10.9,11.3);
+    PLANS.forEach((pl,i)=>{ const k=p(t,6.75+i*.22,7.35+i*.22); if(k<=0) return; const e=eOut5(k), cy=715+i*185, hl=i===1;
+      x.save(); x.globalAlpha=clamp(k*2)*fo; x.translate((1-e)*720,0);
+      ssCard(110,cy-78,860,156,32,hl?'#12281C':S.card,hl?S.green:S.line,hl?4:2);
+      text(pl[0],160,cy-(pl[2]?20:0),F(700,44),S.text,'left'); if(pl[2]) text(pl[2],160,cy+32,F(600,30),S.green,'left');
+      text(pl[1],925,cy+3,F(900,66),S.text,'right'); x.restore(); });
+    ssChip(W/2,1262,'Vienkartinis mokėjimas',p(t,9.1,9.45)*fo,S.card2,S.text,36,(cx,cy,r)=>ssCheck(cx,cy,r)); }
+
+  // ---- 4. exam simulation on the phone (11.0 – 14.8) ----
+  if(t>11.0&&t<14.8){ const k=p(t,11.05,11.55), ko=p(t,14.3,14.75);
+    ssPhone(W/2,790,560,1040,k*(1-ko),(iw,ih)=>{ ssAppBar(iw);
+      const tt=clamp((t-11.4)/2.1), q=Math.min(30,1+Math.floor(tt*29)), secs=Math.round(1800-tt*1460);
+      const clock=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
+      text('Egzamino imitacija',40,222,F(800,40),S.text,'left');
+      text(`Klausimas ${q}/30`,40,288,F(600,30),S.mute,'left');
+      ssCard(iw-182,260,150,54,27,S.card2,S.line); text(clock,iw-107,288,F(700,30),S.amber); ssBar(40,330,iw-80,14,q/30);
+      ssCard(30,370,iw-60,290,28); signWarn(iw/2,480,150,SYM.excl); text('Ką reiškia šis ženklas?',iw/2,615,F(600,32),S.text);
+      ['A','B','C'].forEach((o,i)=>{ const oy=690+i*100, sel=i===q%3; ssCard(30,oy,iw-60,84,22,sel?'#12281C':S.card,sel?S.green:S.line,sel?3:2);
+        circle(80,oy+42,22,sel?S.green:S.line); text(o,80,oy+43,F(700,24),sel?S.gdark:S.text);
+        rr(125,oy+35,(iw-250)*[.75,.55,.65][i],14,7); x.fillStyle=S.line; x.fill(); });
+      const kr=p(t,13.5,13.8); if(kr>0){ x.save(); x.globalAlpha*=kr; x.fillStyle='rgba(11,17,32,.94)'; x.fillRect(0,0,iw,ih);
+        ssCheck(iw/2,ih*.42,lerp(40,110,eBack(kr))); text('Išlaikyta',iw/2,ih*.42+180,F(900,72),S.green); x.restore(); }
+    }); }
+
+  // ---- 5. CTA (14.5 – 17.5) ----
+  if(t>14.45){ const k=p(t,14.5,15.1);
+    [[200,360,signRound,SYM.num('50'),-.2],[880,330,signWarn,SYM.excl,.15],[170,1150,signPriority,null,.1],[905,1135,signRound,SYM.arrowUp,-.1,true]].forEach(([sx,sy,fn,sym,rot,blue],i)=>{
+      const kk=p(t,14.6+i*.08,15.2+i*.08); if(kk<=0) return; x.save(); x.globalAlpha=.35*kk; x.translate(sx,sy+Math.sin(t*1.6+i)*12); x.rotate(rot); fn(0,0,130*eBack(kk),sym,blue); x.restore(); });
+    ssLockup(W/2,660,k);
+    ssButton(W/2,900,'Išbandyk nemokamą testą',p(t,15.0,15.45),t);
+    ssUrl(1050,p(t,15.4,15.9));
+    fadeLine('Nesusijusi su AB „Regitra“',W/2,1210,F(500,26),'#5B667C',p(t,15.6,16.1),10); }
+
+  ssCaptions(tn,CUES);
+  ssFinish(tn);
+}
+
+window.renderAudio=async function(){ const K0=synthKit(T); const hasVO=await ssVoice(K0,'ad1',CUES); musicTenseToBright(K0,T,hasVO?.5:1,TL.unwarp(6.4)); const K=ssWarpK(K0,TL);
+  K.pop(.05,520,.18); K.thunk(.72,.8); K.whoosh(3.05,.4,.22); K.thunk(3.4,.7); K.whoosh(6.3,.3,.16);
+  for(let i=0;i<3;i++) K.pop(6.85+i*.22,620+i*80,.14); K.chime(9.15,.09,698.46);
+  K.whoosh(11.1,.4,.2); for(let tt=11.45;tt<13.45;tt+=.1) K.tick(tt,(Math.round(tt*10))%2===0,.25); K.chime(13.5,.14,783.99);
+  K.whoosh(14.5,.4,.2); K.pop(15.05,700,.16);
+  return await K.ctx.startRendering(); };
+engineInit();
+</script>
+</body>
+</html>
